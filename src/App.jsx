@@ -27,18 +27,19 @@ export default function App() {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
 
-  useEffect(()=>onAuthStateChanged(auth, value=>{setUser(value);setLoading(false)}),[])
-  useEffect(()=>{
-    if(!user || !db) return
-    const unsubA = onSnapshot(query(collection(db,'students'),orderBy('name')),s=>setStudents(s.docs.map(d=>({id:d.id,...d.data()}))))
-    const unsubB = onSnapshot(query(collection(db,'attendance'),where('date','==',today())),s=>setAttendance(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))))
-    return ()=>{unsubA();unsubB()}
-  },[user])
   useEffect(() => {
   if (!auth) {
     setLoading(false);
     return;
   }
+
+  const unsubscribe = onAuthStateChanged(auth, (value) => {
+    setUser(value);
+    setLoading(false);
+  });
+
+  return unsubscribe;
+}, []);
 
   return onAuthStateChanged(auth, value => {
     setUser(value);
