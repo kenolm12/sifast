@@ -10,7 +10,12 @@ const config = {
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID
 }
-const configured = Object.values(config).every(v => typeof v === 'string' && v.length > 0 && !v.startsWith('isi_'))
-export const firebaseReady = configured
-export const auth = configured ? getAuth(initializeApp(config)) : null
-export const db = configured ? getFirestore() : null
+
+export const firebaseReady = Object.values(config).every(
+  value => typeof value === 'string' && value.trim() !== ''
+)
+
+const app = firebaseReady ? initializeApp(config) : null
+
+export const auth = app ? getAuth(app) : null
+export const db = app ? getFirestore(app) : null
