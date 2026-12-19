@@ -40,12 +40,6 @@ export default function App() {
 
   return unsubscribe;
 }, []);
-
-  return onAuthStateChanged(auth, value => {
-    setUser(value);
-    setLoading(false);
-  });
-}, []);
   const startCamera = async () => {
     setCameraError('')
     try {
