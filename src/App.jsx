@@ -34,8 +34,17 @@ export default function App() {
     const unsubB = onSnapshot(query(collection(db,'attendance'),where('date','==',today())),s=>setAttendance(s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))))
     return ()=>{unsubA();unsubB()}
   },[user])
-  useEffect(()=>()=>stopCamera(),[])
-  const stopCamera = () => {streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;setCameraOn(false)}
+  useEffect(() => {
+  if (!auth) {
+    setLoading(false);
+    return;
+  }
+
+  return onAuthStateChanged(auth, value => {
+    setUser(value);
+    setLoading(false);
+  });
+}, []);
   const startCamera = async () => {
     setCameraError('')
     try {
