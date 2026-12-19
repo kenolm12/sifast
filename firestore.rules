@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['GANTI_DENGAN_EMAIL_ADMIN'];
+    }
+    match /students/{studentId} {
+      allow read, write: if isAdmin();
+    }
+    match /attendance/{attendanceId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
